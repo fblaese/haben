@@ -1,5 +1,5 @@
 import { invoiceListStatus, invoiceOpen, legacyReferencedInvoiceId, type InvoiceListStatus } from "@haben/core";
-import { and, asc, desc, eq, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { db, schema, type Db, type Tx } from "../../db/index.ts";
 import { paperCancellationIds } from "./advance-payment-group.ts";
 import { cancelledIds, cancelledIdsUpTo } from "./cancelled-invoices.ts";
@@ -74,8 +74,8 @@ export type { InvoiceListStatus };
  * im Bankabgleich. Mit `id` nur diese Rechnung. Rechnungsliste, offene Posten, Mahnwesen und die Sperre der
  * Firmendaten zählen über diese Funktion, damit „offen“ überall dasselbe heißt.
  */
-export function listInvoices(today: string, id?: string, q: Db | Tx = db, bis?: string) {
-  return selectInvoiceList(today, id ? eq(schema.invoices.id, id) : undefined, q, bis);
+export function listInvoices(today: string, id?: string, q: Db | Tx = db, bis?: string, von?: string) {
+  return selectInvoiceList(today, id ? eq(schema.invoices.id, id) : undefined, q, bis, von);
 }
 
 /** Spalten der Rechnungsliste; die Schnellsuche liest dieselben (search.ts) */
@@ -89,6 +89,7 @@ export const invoiceListFields = {
   dueDate: schema.invoices.dueDate,
   gross: schema.invoices.gross,
   net: schema.invoices.net,
+  tax: schema.invoices.tax,
   correctsId: schema.invoices.correctsId,
   contactId: schema.invoices.contactId,
   externalSource: schema.invoices.externalSource,
@@ -125,7 +126,7 @@ export function invoiceListQuery(fields: typeof invoiceListFields, filter: SQL |
     .$dynamic();
 }
 
-async function selectInvoiceList(today: string, filter: SQL | undefined, q: Db | Tx = db, bis?: string) {
+async function selectInvoiceList(today: string, filter: SQL | undefined, q: Db | Tx = db, bis?: string, von?: string) {
   // Abschlussstand (#1110): Rechnungen, die es am Stichtag noch nicht gab, stehen dort nicht, und eine erst danach
   // ausgestellte Stornorechnung hebt die Forderung nicht rückwirkend auf
   const fields = bis
@@ -137,7 +138,12 @@ async function selectInvoiceList(today: string, filter: SQL | undefined, q: Db |
             and replacement.variant is null and replacement.status = 'final' and replacement.issue_date > ${bis})`,
       }
     : invoiceListFields;
-  return withListStatus(await invoiceListQuery(fields, bis ? and(filter, lte(schema.invoices.issueDate, bis)) : filter, q), today, q, bis);
+  const dateConditions: SQL[] = [];
+  if (von) dateConditions.push(gte(schema.invoices.issueDate, von));
+  if (bis) dateConditions.push(lte(schema.invoices.issueDate, bis));
+  const dateFilter = dateConditions.length > 0 ? and(...dateConditions) : undefined;
+  const where = filter && dateFilter ? and(filter, dateFilter) : filter ?? dateFilter;
+  return withListStatus(await invoiceListQuery(fields, where, q), today, q, bis);
 }
 
 /** Zeilen der Rechnungsliste mit Zahlungen, offenem Betrag und Status */

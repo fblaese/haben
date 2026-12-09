@@ -38,6 +38,7 @@ import { Route as ApiKennzeichenRouteImport } from './routes/api/kennzeichen'
 import { Route as ApiLogoRouteImport } from './routes/api/logo'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiMetricsRouteImport } from './routes/api/metrics'
+import { Route as ApiRechnungenExportRouteImport } from './routes/api/rechnungen-export'
 import { Route as EinladungTokenRouteImport } from './routes/einladung.$token'
 import { Route as OauthAutorisierenRouteImport } from './routes/oauth/autorisieren'
 import { Route as PasswortNeuTokenRouteImport } from './routes/passwort-neu.$token'
@@ -293,6 +294,11 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
 const ApiMetricsRoute = ApiMetricsRouteImport.update({
   id: '/api/metrics',
   path: '/api/metrics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRechnungenExportRoute = ApiRechnungenExportRouteImport.update({
+  id: '/api/rechnungen-export',
+  path: '/api/rechnungen-export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EinladungTokenRoute = EinladungTokenRouteImport.update({
@@ -903,6 +909,7 @@ export interface FileRoutesByFullPath {
   '/api/logo': typeof ApiLogoRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/metrics': typeof ApiMetricsRoute
+  '/api/rechnungen-export': typeof ApiRechnungenExportRoute
   '/einladung/$token': typeof EinladungTokenRoute
   '/oauth/autorisieren': typeof OauthAutorisierenRoute
   '/passwort-neu/$token': typeof PasswortNeuTokenRoute
@@ -1042,6 +1049,7 @@ export interface FileRoutesByTo {
   '/api/logo': typeof ApiLogoRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/metrics': typeof ApiMetricsRoute
+  '/api/rechnungen-export': typeof ApiRechnungenExportRoute
   '/einladung/$token': typeof EinladungTokenRoute
   '/oauth/autorisieren': typeof OauthAutorisierenRoute
   '/passwort-neu/$token': typeof PasswortNeuTokenRoute
@@ -1184,6 +1192,7 @@ export interface FileRoutesById {
   '/api/logo': typeof ApiLogoRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/metrics': typeof ApiMetricsRoute
+  '/api/rechnungen-export': typeof ApiRechnungenExportRoute
   '/einladung/$token': typeof EinladungTokenRoute
   '/oauth/autorisieren': typeof OauthAutorisierenRoute
   '/passwort-neu/$token': typeof PasswortNeuTokenRoute
@@ -1327,6 +1336,7 @@ export interface FileRouteTypes {
     | '/api/logo'
     | '/api/mcp'
     | '/api/metrics'
+    | '/api/rechnungen-export'
     | '/einladung/$token'
     | '/oauth/autorisieren'
     | '/passwort-neu/$token'
@@ -1466,6 +1476,7 @@ export interface FileRouteTypes {
     | '/api/logo'
     | '/api/mcp'
     | '/api/metrics'
+    | '/api/rechnungen-export'
     | '/einladung/$token'
     | '/oauth/autorisieren'
     | '/passwort-neu/$token'
@@ -1607,6 +1618,7 @@ export interface FileRouteTypes {
     | '/api/logo'
     | '/api/mcp'
     | '/api/metrics'
+    | '/api/rechnungen-export'
     | '/einladung/$token'
     | '/oauth/autorisieren'
     | '/passwort-neu/$token'
@@ -1733,6 +1745,7 @@ export interface RootRouteChildren {
   ApiLogoRoute: typeof ApiLogoRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiMetricsRoute: typeof ApiMetricsRoute
+  ApiRechnungenExportRoute: typeof ApiRechnungenExportRoute
   EinladungTokenRoute: typeof EinladungTokenRoute
   OauthAutorisierenRoute: typeof OauthAutorisierenRoute
   PasswortNeuTokenRoute: typeof PasswortNeuTokenRoute
@@ -1993,6 +2006,13 @@ declare module '@tanstack/react-router' {
       path: '/api/metrics'
       fullPath: '/api/metrics'
       preLoaderRoute: typeof ApiMetricsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rechnungen-export': {
+      id: '/api/rechnungen-export'
+      path: '/api/rechnungen-export'
+      fullPath: '/api/rechnungen-export'
+      preLoaderRoute: typeof ApiRechnungenExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/einladung/$token': {
@@ -2949,6 +2969,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLogoRoute: ApiLogoRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiMetricsRoute: ApiMetricsRoute,
+  ApiRechnungenExportRoute: ApiRechnungenExportRoute,
   EinladungTokenRoute: EinladungTokenRoute,
   OauthAutorisierenRoute: OauthAutorisierenRoute,
   PasswortNeuTokenRoute: PasswortNeuTokenRoute,

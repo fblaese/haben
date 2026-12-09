@@ -6,6 +6,7 @@ import { useVorschauFenster, VorschauKnopf } from "../../../components/DokumentV
 import { FilterLeiste, FilterSuche, textInAdresse, useTextInAdresse, zaehlerText } from "../../../components/ListenFilter.tsx";
 import { ForeignInvoiceImport } from "../../../components/ForeignInvoiceImport.tsx";
 import { PostfachAusgang } from "../../../components/PostfachAusgang.tsx";
+import { RechnungenExport } from "../../../components/RechnungenExport.tsx";
 import { InvoiceTabs } from "../../../components/InvoiceTabs.tsx";
 import { InvoiceStatus } from "../../../components/InvoiceStatus.tsx";
 import { rechnungBild } from "../../../lib/dokument-vorschau.ts";
@@ -36,6 +37,7 @@ function InvoicesPage() {
   const navigate = Route.useNavigate();
   const [query, setQuery] = useTextInAdresse(suche, (suche) => void navigate({ search: { suche }, replace: true, resetScroll: false }));
   const [importing, setImporting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const schreiben = useBereichAktiv("rechnungserstellung");
   const needle = query.trim().toLowerCase();
   const range = parseEuroSearchRange(query);
@@ -69,6 +71,9 @@ function InvoicesPage() {
                 Neue Rechnung
               </Link>
             )}
+            <button type="button" className="btn" onClick={() => setExportOpen(true)}>
+              Rechnungen exportieren
+            </button>
           </div>
         )}
       </div>
@@ -149,6 +154,7 @@ function InvoicesPage() {
           </div>
         )}
       </section>
+      {inhaber && <RechnungenExport open={exportOpen} onClose={() => setExportOpen(false)} />}
     </>
   );
 }
